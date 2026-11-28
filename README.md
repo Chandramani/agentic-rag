@@ -238,7 +238,7 @@ How to read these:
 - **It fails every multi-source question** (0 of 3 across both sets). It routes to one tool and picks sentences from one passage, so a question needing two sources gets half an answer.
 - **Its grader keeps too much.** About a third of the passages it keeps aren't relevant (precision 64 to 65%), because sharing two words with the question is enough.
 - **Abstention is weaker on held-out questions** (precision and recall both 50%, on only two cases). It wrongly declined one answerable question and answered one it should have declined.
-- **Retrieval is not the bottleneck.** Search alone finds the right document in the top three every time. With 21 short documents that's an easy test, and it's why hybrid shows no advantage over semantic here. A larger, messier corpus is needed to compare the modes meaningfully.
+- **Retrieval is not the bottleneck.** Search alone finds the right document in the top three every time. With 17 short documents that's an easy test, and it's why hybrid shows no advantage over semantic here. A larger, messier corpus is needed to compare the modes meaningfully.
 - **The sets are small.** 24 and 12 questions, written by the same person who wrote the system. One question moves a rate by 4 to 8 points.
 
 I have not changed the rules to raise these numbers. The failures are the point: they show the evaluation can tell a weak step from a working one.
