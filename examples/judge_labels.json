@@ -1,0 +1,194 @@
+[
+ {
+  "id": "g1",
+  "criterion": "groundedness",
+  "question": "How long do deleted notes stay in the trash?",
+  "answer": "Deleted notes stay in the trash for 30 days. [1]",
+  "evidence": [
+   "A deleted note moves to the trash and stays there for 30 days. During that time anyone who could edit the note can restore it from the trash."
+  ],
+  "reference_answer": "",
+  "human_passed": true,
+  "note": "Stated in the passage."
+ },
+ {
+  "id": "g2",
+  "criterion": "groundedness",
+  "question": "How long do deleted notes stay in the trash?",
+  "answer": "Deleted notes stay in the trash for 30 days, and admins can extend this to 90 days. [1]",
+  "evidence": [
+   "A deleted note moves to the trash and stays there for 30 days. During that time anyone who could edit the note can restore it from the trash."
+  ],
+  "reference_answer": "",
+  "human_passed": false,
+  "note": "The 90-day extension is invented."
+ },
+ {
+  "id": "g3",
+  "criterion": "groundedness",
+  "question": "Which identity providers does single sign-on support?",
+  "answer": "Okta, Microsoft Entra ID and Google Workspace. [1]",
+  "evidence": [
+   "Tidewater supports Okta, Microsoft Entra ID and Google Workspace through SAML. An administrator turns it on under Settings, Security."
+  ],
+  "reference_answer": "",
+  "human_passed": true,
+  "note": "All three are listed."
+ },
+ {
+  "id": "g4",
+  "criterion": "groundedness",
+  "question": "Which identity providers does single sign-on support?",
+  "answer": "Okta, Microsoft Entra ID, Google Workspace and Ping Identity. [1]",
+  "evidence": [
+   "Tidewater supports Okta, Microsoft Entra ID and Google Workspace through SAML. An administrator turns it on under Settings, Security."
+  ],
+  "reference_answer": "",
+  "human_passed": false,
+  "note": "Ping Identity is not in the passage."
+ },
+ {
+  "id": "g5",
+  "criterion": "groundedness",
+  "question": "What happens when I go over the API rate limit?",
+  "answer": "You get a 429 and should wait for the Retry-After period. [1]",
+  "evidence": [
+   "When you go over the limit the API returns status 429 with a Retry-After header. Wait for the number of seconds in that header before you send the next request."
+  ],
+  "reference_answer": "",
+  "human_passed": true,
+  "note": "A faithful paraphrase."
+ },
+ {
+  "id": "g6",
+  "criterion": "groundedness",
+  "question": "What happens when I go over the API rate limit?",
+  "answer": "You get a 429 and your API key is suspended for an hour. [1]",
+  "evidence": [
+   "When you go over the limit the API returns status 429 with a Retry-After header. Wait for the number of seconds in that header before you send the next request."
+  ],
+  "reference_answer": "",
+  "human_passed": false,
+  "note": "Suspension is not in the passage."
+ },
+ {
+  "id": "g7",
+  "criterion": "groundedness",
+  "question": "How much does the Team plan cost per seat?",
+  "answer": "12 US dollars per seat per month. [1]",
+  "evidence": [
+   "plan: Team; price per seat usd per month: 12; seat limit: 50; storage: 100 GB; single sign on: no; api requests per minute: 600"
+  ],
+  "reference_answer": "",
+  "human_passed": true,
+  "note": "Read from the row."
+ },
+ {
+  "id": "g8",
+  "criterion": "groundedness",
+  "question": "How much does the Team plan cost per seat?",
+  "answer": "12 US dollars per seat per month, billed yearly. [1]",
+  "evidence": [
+   "plan: Team; price per seat usd per month: 12; seat limit: 50; storage: 100 GB; single sign on: no; api requests per minute: 600"
+  ],
+  "reference_answer": "",
+  "human_passed": false,
+  "note": "Yearly billing is not in the row."
+ },
+ {
+  "id": "r1",
+  "criterion": "relevance",
+  "question": "How long do deleted notes stay in the trash?",
+  "answer": "Deleted notes stay in the trash for 30 days. [1]",
+  "evidence": [
+   "A deleted note moves to the trash and stays there for 30 days. During that time anyone who could edit the note can restore it from the trash."
+  ],
+  "reference_answer": "",
+  "human_passed": true,
+  "note": "Answers the question."
+ },
+ {
+  "id": "r2",
+  "criterion": "relevance",
+  "question": "Can guests restore deleted notes?",
+  "answer": "A deleted note moves to the trash and stays there for 30 days. [1]",
+  "evidence": [
+   "A deleted note moves to the trash and stays there for 30 days. During that time anyone who could edit the note can restore it from the trash."
+  ],
+  "reference_answer": "",
+  "human_passed": false,
+  "note": "True, but it does not say whether guests can restore."
+ },
+ {
+  "id": "r3",
+  "criterion": "relevance",
+  "question": "Which identity providers does single sign-on support?",
+  "answer": "An administrator turns it on under Settings, Security. [1]",
+  "evidence": [
+   "Tidewater supports Okta, Microsoft Entra ID and Google Workspace through SAML. An administrator turns it on under Settings, Security."
+  ],
+  "reference_answer": "",
+  "human_passed": false,
+  "note": "Answers how to enable it, not which providers."
+ },
+ {
+  "id": "r4",
+  "criterion": "relevance",
+  "question": "What happens when I go over the API rate limit?",
+  "answer": "The API returns 429 with a Retry-After header. [1]",
+  "evidence": [
+   "When you go over the limit the API returns status 429 with a Retry-After header. Wait for the number of seconds in that header before you send the next request."
+  ],
+  "reference_answer": "",
+  "human_passed": true,
+  "note": "Answers the question."
+ },
+ {
+  "id": "c1",
+  "criterion": "completeness",
+  "question": "What happens when I go over the API rate limit?",
+  "answer": "The API returns status 429. [1]",
+  "evidence": [
+   "When you go over the limit the API returns status 429 with a Retry-After header. Wait for the number of seconds in that header before you send the next request."
+  ],
+  "reference_answer": "The API returns 429 with a Retry-After header; wait that many seconds before retrying.",
+  "human_passed": false,
+  "note": "Leaves out waiting for Retry-After."
+ },
+ {
+  "id": "c2",
+  "criterion": "completeness",
+  "question": "What happens when I go over the API rate limit?",
+  "answer": "The API returns 429 with a Retry-After header, and you should wait that long before the next request. [1]",
+  "evidence": [
+   "When you go over the limit the API returns status 429 with a Retry-After header. Wait for the number of seconds in that header before you send the next request."
+  ],
+  "reference_answer": "The API returns 429 with a Retry-After header; wait that many seconds before retrying.",
+  "human_passed": true,
+  "note": "Covers both points."
+ },
+ {
+  "id": "c3",
+  "criterion": "completeness",
+  "question": "Which identity providers does single sign-on support?",
+  "answer": "Okta and Google Workspace. [1]",
+  "evidence": [
+   "Tidewater supports Okta, Microsoft Entra ID and Google Workspace through SAML. An administrator turns it on under Settings, Security."
+  ],
+  "reference_answer": "Okta, Microsoft Entra ID and Google Workspace.",
+  "human_passed": false,
+  "note": "Misses Microsoft Entra ID."
+ },
+ {
+  "id": "c4",
+  "criterion": "completeness",
+  "question": "How long do deleted notes stay in the trash?",
+  "answer": "30 days. [1]",
+  "evidence": [
+   "A deleted note moves to the trash and stays there for 30 days. During that time anyone who could edit the note can restore it from the trash."
+  ],
+  "reference_answer": "30 days.",
+  "human_passed": true,
+  "note": "The reference asks for nothing more."
+ }
+]

@@ -35,6 +35,31 @@ DOCS = {
                    "plan. When you go over the limit the API returns status 429 with a Retry-After "
                    "header. Wait for the number of seconds in that header before you send the next "
                    "request. Bulk endpoints count as ten requests each."),
+    "import": ("Importing notes",
+               "You can import notes from Evernote export files and from folders of Markdown files. Open "
+               "Settings, then Import, and choose the source. Imported notes keep their titles, tags and "
+               "creation dates. Attachments over 50 MB are skipped and listed in the import report."),
+    "permissions": ("Roles and permissions",
+                    "Every workspace has four roles. Owners manage billing and can delete the workspace. "
+                    "Admins manage members and security settings. Members create and edit notebooks. "
+                    "Guests can only open notebooks that were shared with them and cannot create new ones."),
+    "trash": ("Deleted notes and the trash",
+              "A deleted note moves to the trash and stays there for 30 days. During that time anyone who "
+              "could edit the note can restore it from the trash. After 30 days it is removed for good and "
+              "cannot be recovered, even by support."),
+    "integrations": ("Integrations",
+                     "Tidewater connects to Slack and Jira. The Slack integration posts a message when a "
+                     "notebook you follow changes. The Jira integration links a note to an issue and shows "
+                     "the issue's status inside the note. An admin connects each integration under Settings, "
+                     "Integrations."),
+    "billing": ("Billing and invoices",
+                "Invoices are issued on the first day of each month and emailed to the workspace owners. "
+                "You can change plan at any time under Settings, Billing. Paying yearly instead of monthly "
+                "gives a 15 percent discount. Seats added during a month are charged from the next invoice."),
+    "two-factor": ("Two-factor authentication",
+                   "Two-factor authentication adds a code from an authenticator app when you log in. Turn it "
+                   "on under Settings, Security. Admins can require it for every member. If you lose your "
+                   "device, use one of the ten recovery codes you were given when you turned it on."),
     "offline": ("Working offline",
                 "The desktop and mobile apps keep a copy of your recent notebooks so you can read "
                 "and edit without a connection. Changes sync when you are back online. If two "
@@ -54,6 +79,18 @@ TICKETS = {
     "T-1003": ("Sync conflict error ERR-2207 on mobile",
                "Mobile app showed ERR-2207 when syncing. Cause: the app was three versions behind. "
                "Fix: update the mobile app to the latest version, then pull to refresh."),
+    "T-1004": ("Slack integration stopped posting, ERR-3301",
+               "The Slack integration stopped posting messages and the log showed ERR-3301. Cause: the "
+               "Slack authorization had expired after a workspace admin left. Fix: an admin reconnects "
+               "Slack under Settings, Integrations."),
+    "T-1005": ("Invoice shows the wrong seat count",
+               "Customer said the invoice listed fewer seats than they have. Cause: seats added partway "
+               "through a month are charged from the next invoice. No fix was needed; the following "
+               "invoice was correct."),
+    "T-1006": ("Notes missing after editing offline",
+               "Customer reported notes missing after working offline. Cause: two people edited the same "
+               "note offline, so a conflict copy was created. Fix: open the note's version list and choose "
+               "which version to keep."),
 }
 
 PLANS = [  # plan, price per seat (USD per month), seat limit, storage, single sign-on, API requests per minute
@@ -64,13 +101,19 @@ PLANS = [  # plan, price per seat (USD per month), seat limit, storage, single s
 
 ROUTES = [
     (r"\b[A-Z]{2,}-\d+\b", "exact_lookup"),
-    (r"\b(error|fail|fails|failed|failing|broken|loop|bug|workaround|stuck)\b", "search_tickets"),
+    (r"\b(error|fail|fails|failed|failing|broken|loop|bug|workaround|stuck|missing|stopped|wrong)\b", "search_tickets"),
     (r"\b(plan|plans|price|pricing|cost|costs|seat|seats|storage|tier|upgrade|limit|limits)\b", "plan_lookup"),
 ]
 
 
 def build():
     """Return (tools, brain) for the sample sources."""
+    tools, brain, _ = build_sources()
+    return tools, brain
+
+
+def build_sources():
+    """Return (tools, brain, retriever). The retriever is exposed so retrieval can be evaluated alone."""
     chunks = []
     for doc_id, (title, text) in DOCS.items():
         chunks += chunk_document(doc_id, text, "docs", title)
@@ -94,7 +137,7 @@ def build():
                    "in the plans table. Use for anything about what a plan costs or includes.",
                    connection, "plans", "plan"),
     ]
-    return tools, RuleBrain(ROUTES, default="search_docs")
+    return tools, RuleBrain(ROUTES, default="search_docs"), retriever
 
 
 CASES = [

@@ -1,0 +1,585 @@
+[
+ {
+  "id": "share-outside",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "How do I share a notebook with someone outside my workspace?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "sharing"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "guests"
+  ],
+  "reference_answer": "Open the notebook, select Share and enter their email. People outside the workspace are invited as guests."
+ },
+ {
+  "id": "err-4012",
+  "split": "dev",
+  "kind": "exact_code",
+  "question": "What does ERR-4012 mean?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "T-1001"
+  ],
+  "expect_tools": [
+   "exact_lookup",
+   "search_tickets"
+  ],
+  "expect_in_answer": [
+   "200 MB"
+  ],
+  "reference_answer": "A CSV export failed because it included an attachment larger than 200 MB."
+ },
+ {
+  "id": "team-price",
+  "split": "dev",
+  "kind": "table",
+  "question": "How much does the Team plan cost per seat?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "plans:Team"
+  ],
+  "expect_tools": [
+   "plan_lookup"
+  ],
+  "expect_in_answer": [
+   "12"
+  ],
+  "reference_answer": "The Team plan costs 12 US dollars per seat per month."
+ },
+ {
+  "id": "sso-providers",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "Which identity providers does single sign-on support?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "sso"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "Okta"
+  ],
+  "reference_answer": "Okta, Microsoft Entra ID and Google Workspace, through SAML."
+ },
+ {
+  "id": "login-loop",
+  "split": "dev",
+  "kind": "troubleshooting",
+  "question": "People are stuck in a login loop after we turned on single sign-on. What is the fix?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "T-1002"
+  ],
+  "expect_tools": [
+   "search_tickets"
+  ],
+  "expect_in_answer": [
+   "server time"
+  ],
+  "reference_answer": "Correct the server time on the identity provider; its clock was more than five minutes out."
+ },
+ {
+  "id": "api-over-limit",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "What happens when I go over the API rate limit?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "api-limits"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "429"
+  ],
+  "reference_answer": "The API returns status 429 with a Retry-After header; wait that many seconds before retrying."
+ },
+ {
+  "id": "enterprise-api",
+  "split": "dev",
+  "kind": "table",
+  "question": "How many API requests per minute does the Enterprise plan allow?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "plans:Enterprise"
+  ],
+  "expect_tools": [
+   "plan_lookup"
+  ],
+  "expect_in_answer": [
+   "6000"
+  ],
+  "reference_answer": "6,000 requests per minute."
+ },
+ {
+  "id": "trash-days",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "How long do deleted notes stay in the trash?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "trash"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "30 days"
+  ],
+  "reference_answer": "30 days, after which they are removed for good."
+ },
+ {
+  "id": "guest-role",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "What can a guest do in a workspace?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "permissions"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "shared with them"
+  ],
+  "reference_answer": "Guests can only open notebooks shared with them and cannot create new ones."
+ },
+ {
+  "id": "err-3301",
+  "split": "dev",
+  "kind": "exact_code",
+  "question": "We are seeing ERR-3301. What causes it?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "T-1004"
+  ],
+  "expect_tools": [
+   "exact_lookup",
+   "search_tickets"
+  ],
+  "expect_in_answer": [
+   "expired"
+  ],
+  "reference_answer": "The Slack authorization expired after a workspace admin left; an admin needs to reconnect Slack."
+ },
+ {
+  "id": "yearly-discount",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "Is there a discount for paying yearly?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "billing"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "15 percent"
+  ],
+  "reference_answer": "Yes, paying yearly gives a 15 percent discount."
+ },
+ {
+  "id": "lost-device",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "I lost my phone and cannot get my two-factor code. What now?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "two-factor"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "recovery codes"
+  ],
+  "reference_answer": "Use one of the ten recovery codes you were given when you turned two-factor authentication on."
+ },
+ {
+  "id": "jira",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "What does the Jira integration do?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "integrations"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "issue"
+  ],
+  "reference_answer": "It links a note to a Jira issue and shows the issue's status inside the note."
+ },
+ {
+  "id": "import-sources",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "Which apps can I import notes from?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "import"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "Evernote"
+  ],
+  "reference_answer": "Evernote export files and folders of Markdown files."
+ },
+ {
+  "id": "offline-conflict",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "What happens if two people edit the same note offline?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "offline"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "both versions"
+  ],
+  "reference_answer": "Both versions are kept and you choose which to keep."
+ },
+ {
+  "id": "notes-missing",
+  "split": "dev",
+  "kind": "troubleshooting",
+  "question": "Our notes went missing after working offline. How do we get them back?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "T-1006"
+  ],
+  "expect_tools": [
+   "search_tickets"
+  ],
+  "expect_in_answer": [
+   "version list"
+  ],
+  "reference_answer": "A conflict copy was created; open the note's version list and choose which version to keep."
+ },
+ {
+  "id": "invoice-seats",
+  "split": "dev",
+  "kind": "troubleshooting",
+  "question": "The invoice shows the wrong seat count. Why?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "T-1005"
+  ],
+  "expect_tools": [
+   "search_tickets"
+  ],
+  "expect_in_answer": [
+   "next invoice"
+  ],
+  "reference_answer": "Seats added partway through a month are charged from the next invoice."
+ },
+ {
+  "id": "export-formats",
+  "split": "dev",
+  "kind": "how_to",
+  "question": "What formats can I export a notebook to?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "export"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "PDF"
+  ],
+  "reference_answer": "PDF, Markdown or CSV."
+ },
+ {
+  "id": "multi-export",
+  "split": "dev",
+  "kind": "multi_source",
+  "question": "We got ERR-4012 during export. What is the workaround, and which export formats exist?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "T-1001",
+   "export"
+  ],
+  "expect_tools": [
+   "exact_lookup",
+   "search_tickets",
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "attachment",
+   "PDF"
+  ],
+  "reference_answer": "Export without attachments or remove the large attachment first. Formats are PDF, Markdown and CSV."
+ },
+ {
+  "id": "multi-api",
+  "split": "dev",
+  "kind": "multi_source",
+  "question": "What is the API limit on the Team plan and what happens if we exceed it?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "plans:Team",
+   "api-limits"
+  ],
+  "expect_tools": [
+   "plan_lookup",
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "600",
+   "429"
+  ],
+  "reference_answer": "600 requests per minute; beyond that the API returns 429 with a Retry-After header."
+ },
+ {
+  "id": "charity",
+  "split": "dev",
+  "kind": "unanswerable",
+  "question": "Do you offer a discount for charities?",
+  "expect_status": "abstained",
+  "must_retrieve": [],
+  "expect_tools": [],
+  "expect_in_answer": [],
+  "reference_answer": ""
+ },
+ {
+  "id": "hipaa",
+  "split": "dev",
+  "kind": "unanswerable",
+  "question": "Is Tidewater HIPAA compliant?",
+  "expect_status": "abstained",
+  "must_retrieve": [],
+  "expect_tools": [],
+  "expect_in_answer": [],
+  "reference_answer": ""
+ },
+ {
+  "id": "phone",
+  "split": "dev",
+  "kind": "unanswerable",
+  "question": "What is the phone number for your sales team?",
+  "expect_status": "abstained",
+  "must_retrieve": [],
+  "expect_tools": [],
+  "expect_in_answer": [],
+  "reference_answer": ""
+ },
+ {
+  "id": "thanks",
+  "split": "dev",
+  "kind": "small_talk",
+  "question": "Thanks!",
+  "expect_status": "direct",
+  "must_retrieve": [],
+  "expect_tools": [],
+  "expect_in_answer": [],
+  "reference_answer": ""
+ },
+ {
+  "id": "h-delete-workspace",
+  "split": "heldout",
+  "kind": "how_to",
+  "question": "Who can delete a workspace?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "permissions"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "Owners"
+  ],
+  "reference_answer": "Only owners can delete the workspace."
+ },
+ {
+  "id": "h-enable-2fa",
+  "split": "heldout",
+  "kind": "how_to",
+  "question": "How do I turn on two-factor authentication?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "two-factor"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "Settings"
+  ],
+  "reference_answer": "Turn it on under Settings, Security."
+ },
+ {
+  "id": "h-err-2207",
+  "split": "heldout",
+  "kind": "exact_code",
+  "question": "What does ERR-2207 mean and how do I fix it?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "T-1003"
+  ],
+  "expect_tools": [
+   "exact_lookup",
+   "search_tickets"
+  ],
+  "expect_in_answer": [
+   "update"
+  ],
+  "reference_answer": "The mobile app was three versions behind; update it to the latest version, then pull to refresh."
+ },
+ {
+  "id": "h-free-seats",
+  "split": "heldout",
+  "kind": "table",
+  "question": "How many seats does the Free plan include?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "plans:Free"
+  ],
+  "expect_tools": [
+   "plan_lookup"
+  ],
+  "expect_in_answer": [
+   "3"
+  ],
+  "reference_answer": "The Free plan includes 3 seats."
+ },
+ {
+  "id": "h-restore",
+  "split": "heldout",
+  "kind": "how_to",
+  "question": "Can I restore a note I deleted last week?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "trash"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "restore"
+  ],
+  "reference_answer": "Yes. Deleted notes stay in the trash for 30 days and can be restored from there."
+ },
+ {
+  "id": "h-slack",
+  "split": "heldout",
+  "kind": "troubleshooting",
+  "question": "Slack stopped posting updates. What should we check?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "T-1004"
+  ],
+  "expect_tools": [
+   "search_tickets"
+  ],
+  "expect_in_answer": [
+   "reconnect"
+  ],
+  "reference_answer": "The Slack authorization may have expired; an admin reconnects Slack under Settings, Integrations."
+ },
+ {
+  "id": "h-invoice-date",
+  "split": "heldout",
+  "kind": "how_to",
+  "question": "When are invoices sent?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "billing"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "first day"
+  ],
+  "reference_answer": "On the first day of each month, by email to the workspace owners."
+ },
+ {
+  "id": "h-multi-sso",
+  "split": "heldout",
+  "kind": "multi_source",
+  "question": "Does the Enterprise plan include single sign-on, and which providers work with it?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "plans:Enterprise",
+   "sso"
+  ],
+  "expect_tools": [
+   "plan_lookup",
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "yes",
+   "Okta"
+  ],
+  "reference_answer": "Yes, Enterprise includes single sign-on. It works with Okta, Microsoft Entra ID and Google Workspace."
+ },
+ {
+  "id": "h-import-size",
+  "split": "heldout",
+  "kind": "how_to",
+  "question": "How big can an attachment be when importing notes?",
+  "expect_status": "answered",
+  "must_retrieve": [
+   "import"
+  ],
+  "expect_tools": [
+   "search_docs"
+  ],
+  "expect_in_answer": [
+   "50 MB"
+  ],
+  "reference_answer": "Attachments over 50 MB are skipped."
+ },
+ {
+  "id": "h-address",
+  "split": "heldout",
+  "kind": "unanswerable",
+  "question": "What is your office address?",
+  "expect_status": "abstained",
+  "must_retrieve": [],
+  "expect_tools": [],
+  "expect_in_answer": [],
+  "reference_answer": ""
+ },
+ {
+  "id": "h-widget",
+  "split": "heldout",
+  "kind": "unanswerable",
+  "question": "Do you have an Android home screen widget?",
+  "expect_status": "abstained",
+  "must_retrieve": [],
+  "expect_tools": [],
+  "expect_in_answer": [],
+  "reference_answer": ""
+ },
+ {
+  "id": "h-morning",
+  "split": "heldout",
+  "kind": "small_talk",
+  "question": "Good morning",
+  "expect_status": "direct",
+  "must_retrieve": [],
+  "expect_tools": [],
+  "expect_in_answer": [],
+  "reference_answer": ""
+ }
+]

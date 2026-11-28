@@ -36,8 +36,8 @@ The demo answers questions about a made-up product from three sources: help arti
 ```
 Q: What does ERR-4012 mean?
   0. plan      exact_lookup('What does ERR-4012 mean?')
-  0. retrieve  2 results, 2 distinct in the pool
-  0. grade     kept 1 of 2
+  0. retrieve  3 results, 3 distinct in the pool
+  0. grade     kept 1 of 3
   0. generate  21 words, citing 1 passage(s)
   0. check     accepted
 A (answered): Customer reported that CSV export stopped with error ERR-4012. [1] Cause: the export included an attachment larger than 200 MB. [1]
@@ -58,25 +58,17 @@ Q: Do you offer a discount for charities?
   0. grade     kept 0 of 4
   1. rewrite   new query: 'offer discount charities'
   1. plan      search_docs('offer discount charities'), search_tickets('offer discount charities'), exact_lookup('offer discount charities'), plan_lookup('offer discount charities')
-  1. retrieve  10 results, 10 distinct in the pool
-  1. grade     kept 0 of 10
+  1. retrieve  12 results, 11 distinct in the pool
+  1. grade     kept 0 of 11
   2. rewrite   new query: 'offer discount charities'
   2. plan      search_docs('offer discount charities'), search_tickets('offer discount charities'), exact_lookup('offer discount charities'), plan_lookup('offer discount charities')
   2. retrieve  nothing new to search
   2. grade     kept 0 of 0
   2. abstain   No relevant evidence was found.
 A (abstained): I couldn't find enough support to answer that. I searched: search_docs: Do you offer a discount for charities?; search_docs: offer discount charities; search_tickets: offer discount charities; exact_lookup: offer discount charities; plan_lookup: offer discount charities.
-
-Evaluation over the labelled questions
-Passed 9/9
-Outcome (answered or abstained correctly): 100%
-Retrieval (expected document kept):        100%
-Citation (expected document cited):        100%
-Answer (expected facts present):           100%
-Average rewrites per question:             0.33
 ```
 
-The demo runs offline. Its decisions come from fixed rules and its answers are sentences lifted from the evidence, so it shows the loop working, not how well a model reasons. The nine evaluation questions were written alongside those rules. A perfect score there shows the pieces fit together and is not a benchmark.
+The demo runs offline. Its decisions come from fixed rules and its answers are sentences lifted from the evidence, so it shows the loop working, not how well a model reasons. For how well it does, see [Evaluation](#evaluation).
 
 ## Tools: one per kind of search
 
@@ -139,7 +131,155 @@ That needs `pip install langchain langchain-anthropic` and an API key. `LLMBrain
 
 **Trace every step.** The final state carries each step, attempt and decision, which is what you read when an answer is wrong.
 
-**Evaluate the parts separately.** `agentic_rag/evals.py` scores outcome, retrieval, citation and answer on their own, so a failure points at the step that caused it.
+**Evaluate in layers.** The whole loop, each step inside it, retrieval alone, and a model judge for what rules can't decide. See [Evaluation](#evaluation).
+
+## Evaluation
+
+```
+python -m examples.evaluate                    # the 24 development questions
+python -m examples.evaluate --split heldout    # the 12 held-out questions
+```
+
+A single "was the answer right" number can't tell you what to fix, so the evaluation is layered. Every layer below has an exact right answer and needs no model.
+
+| Layer | What it measures | Why |
+|---|---|---|
+| End to end | Outcome (answered, abstained or replied directly, as it should), expected document kept, expected document cited, expected facts in the answer | The result a user sees |
+| Routing | Did the first plan include a tool that can answer the question? | A wrong tool wastes a round or misses the answer |
+| Grading | Precision: of the passages kept, how many were relevant. Recall: of the relevant ones retrieved, how many were kept. | Low precision lets junk reach the answer. Low recall throws the answer away. |
+| Rewriting | Of the questions that needed a rewrite, how many ended correct | Whether the retry loop earns its cost |
+| Abstention | Precision: when it declined, was that right. Recall: of the questions it should decline, how many it did. | Declining too often and too rarely are different failures |
+| Retrieval alone | Recall@1, @3, @5 and MRR for keyword, semantic and hybrid search, over the whole corpus | Separates "search can't find it" from "the agent mishandled it" |
+| Cost | Tool calls, decisions and rewrites per question | Each decision is a model call when a model is plugged in |
+
+Each failure is attributed to a step. The tests include cases where routing is wrong but retrieval succeeds, where the grader keeps junk, where it drops the right passage, and where the right passage is kept but the answer is wrong.
+
+### Results with the rule-based stand-in
+
+Development questions:
+
+```
+Split: dev (24 questions). Decisions made by fixed rules (no model).
+
+Passed 18/24
+Outcome (answered or abstained correctly): 96%
+Retrieval (expected document kept):        90%
+Citation (expected document cited):        80%
+Answer (expected facts present):           70%
+Average rewrites per question:             0.38
+
+By step
+  Routing: first plan had a tool that can answer   95%
+  Grading: kept passages that were relevant        65%
+  Grading: relevant passages that were kept        95%
+  Rewriting: questions that needed it              2, of which ended correct 50%
+  Cited sentences supported by their passage       100% (word overlap)
+
+Abstention: precision 75%, recall 100% (declined 4, should have declined 3)
+Cost per question: 1.9 tool calls, 9.5 decisions, 0.38 rewrites
+
+By kind of question: exact_code 2/2, how_to 9/11, multi_source 0/2, small_talk 1/1, table 2/2, troubleshooting 1/3, unanswerable 3/3
+
+Retrieval alone (18 questions, whole corpus)
+  mode        recall@1  recall@3  recall@5     MRR
+  keyword          92%       97%      100%    0.97
+  semantic         97%      100%      100%    1.00
+  hybrid           92%      100%      100%    0.97
+  FAIL 'What can a guest do in a workspace?': cited, answer
+  FAIL 'I lost my phone and cannot get my two-factor code. What now?': answer
+  FAIL 'Our notes went missing after working offline. How do we get them back?': answer
+  FAIL 'The invoice shows the wrong seat count. Why?': status, cited, answer
+  FAIL 'We got ERR-4012 during export. What is the workaround, and which export formats exist?': retrieval, cited, answer
+  FAIL 'What is the API limit on the Team plan and what happens if we exceed it?': retrieval, cited, answer
+
+Model judge: not run. Pass --judge-model to grade groundedness, relevance and completeness.
+```
+
+Held-out questions, written after the rules were final and never used to change them:
+
+```
+Split: heldout (12 questions). Decisions made by fixed rules (no model).
+
+Passed 8/12
+Outcome (answered or abstained correctly): 83%
+Retrieval (expected document kept):        89%
+Citation (expected document cited):        78%
+Answer (expected facts present):           67%
+Average rewrites per question:             0.33
+
+By step
+  Routing: first plan had a tool that can answer   100%
+  Grading: kept passages that were relevant        64%
+  Grading: relevant passages that were kept        100%
+  Rewriting: questions that needed it              1, of which ended correct 0%
+  Cited sentences supported by their passage       100% (word overlap)
+
+Abstention: precision 50%, recall 50% (declined 2, should have declined 2)
+Cost per question: 1.6 tool calls, 8.8 decisions, 0.33 rewrites
+
+By kind of question: exact_code 1/1, how_to 4/5, multi_source 0/1, small_talk 1/1, table 1/1, troubleshooting 0/1, unanswerable 1/2
+
+Retrieval alone (8 questions, whole corpus)
+  mode        recall@1  recall@3  recall@5     MRR
+  keyword         100%      100%      100%    1.00
+  semantic        100%      100%      100%    1.00
+  hybrid          100%      100%      100%    1.00
+  FAIL 'Slack stopped posting updates. What should we check?': answer
+  FAIL 'Does the Enterprise plan include single sign-on, and which providers work with it?': retrieval, cited, answer
+  FAIL 'How big can an attachment be when importing notes?': status, cited, answer
+  FAIL 'What is your office address?': status
+
+Model judge: not run. Pass --judge-model to grade groundedness, relevance and completeness.
+```
+
+How to read these:
+
+- **These measure the rule-based stand-in, not a model.** Its decisions are regular expressions and word overlap, and its answers are sentences lifted from the evidence.
+- **It fails every multi-source question** (0 of 3 across both sets). It routes to one tool and picks sentences from one passage, so a question needing two sources gets half an answer.
+- **Its grader keeps too much.** About a third of the passages it keeps aren't relevant (precision 64 to 65%), because sharing two words with the question is enough.
+- **Abstention is weaker on held-out questions** (precision and recall both 50%, on only two cases). It wrongly declined one answerable question and answered one it should have declined.
+- **Retrieval is not the bottleneck.** Search alone finds the right document in the top three every time. With 21 short documents that's an easy test, and it's why hybrid shows no advantage over semantic here. A larger, messier corpus is needed to compare the modes meaningfully.
+- **The sets are small.** 24 and 12 questions, written by the same person who wrote the system. One question moves a rate by 4 to 8 points.
+
+I have not changed the rules to raise these numbers. The failures are the point: they show the evaluation can tell a weak step from a working one.
+
+### The model judge
+
+Rules can't decide whether an answer is faithful to its sources. For that, a second model grades each answer on one criterion at a time:
+
+| Criterion | Passes when |
+|---|---|
+| Groundedness | Every statement is supported by the evidence passages |
+| Relevance | The answer responds to what the question asks |
+| Completeness | Every point in the reference answer is present |
+
+```
+python -m examples.evaluate --model anthropic:claude-sonnet-4-6 --judge-model anthropic:claude-opus-4-5
+```
+
+How the judge is kept honest:
+
+- **One criterion per call,** with pass and fail both spelled out.
+- **Reason before verdict,** so the verdict follows from the reasoning.
+- **An unreadable reply is an error,** never a pass.
+- **The judge is checked before its scores are shown.** It grades 16 answers that a person has already labelled (`examples/judge_labels.json`), half of them failing in specific ways: an invented detail, a missing provider, a true statement that doesn't answer the question. The report gives agreement, Cohen's kappa, how many failures it caught and how many false alarms it raised, and lists each disagreement.
+- **Different models for agent and judge** where possible, so the judge doesn't share the agent's blind spots.
+
+A judge that passes everything agrees with the labels half the time and has a kappa of 0. The report makes that visible instead of showing a comfortable pass rate.
+
+**The judge has not been run with a real model.** No model API key was available when this was built, so the judge and its validation are tested with scripted replies: a judge that matches the labels, one that passes everything, one that fails everything, and one whose replies can't be read. The prompts, parsing and arithmetic are verified. The quality of any real judge is not. Run the command above with a key to get real numbers.
+
+There is also a cheap exact check, shown as "cited sentences supported by their passage": the share of cited sentences whose words mostly appear in the passage they cite. It catches a citation attached to words the passage doesn't contain. It can't tell a faithful paraphrase from an unfaithful one.
+
+### Gate a release
+
+```
+python -m examples.evaluate --save baseline.json
+python -m examples.evaluate --baseline baseline.json --max-drop 0.02
+python -m examples.evaluate --min outcome_accuracy=0.9 --min hybrid_recall@3=0.8
+```
+
+The command exits with status 1 when a number is below its minimum or has fallen more than `--max-drop` below the saved baseline, so it can block a change that makes the agent worse. `--json` prints the headline numbers for other tools.
 
 ## Files
 
@@ -150,12 +290,18 @@ That needs `pip install langchain langchain-anthropic` and an API key. `LLMBrain
 | `agentic_rag/retrieval.py` | Keyword, semantic and hybrid search, fusion and reranking |
 | `agentic_rag/tools.py` | Search tools and the table tool |
 | `agentic_rag/corpus.py` | Chunking with overlap |
-| `agentic_rag/evals.py` | End-to-end evaluation |
+| `agentic_rag/evals.py` | Layered evaluation: end to end, per step, abstention, retrieval, cost, release gate |
+| `agentic_rag/judge.py` | The model judge and its validation against human labels |
+| `examples/evaluate.py` | The evaluation command |
+| `examples/eval_set.json` | 36 labelled questions: 24 development, 12 held out |
+| `examples/judge_labels.json` | 16 answers labelled pass or fail by a person, for checking the judge |
 | `examples/` | Sample sources, routes, questions and the demo |
 
 ## Limits
 
-- Not run against a live model. Latency, cost and real answer quality are unmeasured.
+- Not run against a live model, for the agent or the judge. Latency, cost and real answer quality are unmeasured.
+- The evaluation sets are small and written by the system's author. Treat the rates as indicative.
+- The rule-based stand-in can't answer questions that need two sources. A model-backed brain plans several tool calls; whether it then answers them correctly is exactly what the evaluation is for.
 - The indexes are in memory and scan every chunk. Use a vector database beyond a few thousand chunks.
 - The default embedding matches word variants, not meaning. "Bill" won't find "invoice" until you pass a real embedding model.
 - Each decision is a separate model call, so one question can cost a dozen calls. Batch the grading or use a smaller model for it when that matters.

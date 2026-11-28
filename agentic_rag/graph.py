@@ -64,8 +64,9 @@ def build_graph(brain: Brain, tools: list[Tool], max_attempts: int = 2, max_cont
     """Compile the loop. `max_attempts` is how many times the query may be rewritten."""
     by_name = {tool.name: tool for tool in tools}
 
-    def step(state: RAGState, name: str, detail: str) -> list[dict]:
-        return state.get("trace", []) + [{"step": name, "attempt": state.get("attempt", 0), "detail": detail}]
+    def step(state: RAGState, name: str, detail: str, **data) -> list[dict]:
+        """One trace row. `data` carries the facts an evaluation needs, such as which tools were chosen."""
+        return state.get("trace", []) + [{"step": name, "attempt": state.get("attempt", 0), "detail": detail, **data}]
 
     def plan(state: RAGState) -> dict:
         query = state.get("query") or state["question"]
@@ -73,7 +74,7 @@ def build_graph(brain: Brain, tools: list[Tool], max_attempts: int = 2, max_cont
         calls = [call for call in calls if call.get("tool") in by_name]
         listing = ", ".join(f"{c['tool']}({c['query']!r})" for c in calls) or "no retrieval needed"
         return {"query": query, "attempt": state.get("attempt", 0), "plan": calls,
-                "trace": step(state, "plan", listing)}
+                "trace": step(state, "plan", listing, tools=[c["tool"] for c in calls])}
 
     def answer_directly(state: RAGState) -> dict:
         return {"answer": brain.direct(state["question"]), "citations": [], "status": "direct",
@@ -102,7 +103,9 @@ def build_graph(brain: Brain, tools: list[Tool], max_attempts: int = 2, max_cont
         kept = _rank(state["question"], kept)[:max_context]
         feedback = "" if kept else "No relevant evidence was found."
         return {"evidence": kept, "feedback": feedback,
-                "trace": step(state, "grade", f"kept {len(kept)} of {len(state['candidates'])}")}
+                "trace": step(state, "grade", f"kept {len(kept)} of {len(state['candidates'])}",
+                              candidates=[item.id for item in state["candidates"]],
+                              kept=[item.id for item in kept])}
 
     def generate(state: RAGState) -> dict:
         evidence = state["evidence"]
