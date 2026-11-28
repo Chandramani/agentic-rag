@@ -159,7 +159,7 @@ Each failure is attributed to a step. The tests include cases where routing is w
 Development questions:
 
 ```
-Split: dev (24 questions). Decisions made by fixed rules (no model).
+Split: dev (24 questions).
 
 Passed 18/24
 Outcome (answered or abstained correctly): 96%
@@ -191,14 +191,12 @@ Retrieval alone (18 questions, whole corpus)
   FAIL 'The invoice shows the wrong seat count. Why?': status, cited, answer
   FAIL 'We got ERR-4012 during export. What is the workaround, and which export formats exist?': retrieval, cited, answer
   FAIL 'What is the API limit on the Team plan and what happens if we exceed it?': retrieval, cited, answer
-
-Model judge: not run. Pass --judge-model to grade groundedness, relevance and completeness.
 ```
 
 Held-out questions, written after the rules were final and never used to change them:
 
 ```
-Split: heldout (12 questions). Decisions made by fixed rules (no model).
+Split: heldout (12 questions).
 
 Passed 8/12
 Outcome (answered or abstained correctly): 83%
@@ -228,8 +226,6 @@ Retrieval alone (8 questions, whole corpus)
   FAIL 'Does the Enterprise plan include single sign-on, and which providers work with it?': retrieval, cited, answer
   FAIL 'How big can an attachment be when importing notes?': status, cited, answer
   FAIL 'What is your office address?': status
-
-Model judge: not run. Pass --judge-model to grade groundedness, relevance and completeness.
 ```
 
 How to read these:
