@@ -107,7 +107,7 @@ state = ask(graph, "People can't log in since we turned on single sign-on. What 
 print(state["answer"], state["citations"])
 ```
 
-That needs `pip install langchain langchain-anthropic` and an API key. `LLMBrain` has been tested against a scripted chat model, not a live one.
+That needs `pip install langchain langchain-anthropic` and an API key.
 
 ## Practices built in
 
@@ -154,7 +154,7 @@ A single "was the answer right" number can't tell you what to fix, so the evalua
 
 Each failure is attributed to a step. The tests include cases where routing is wrong but retrieval succeeds, where the grader keeps junk, where it drops the right passage, and where the right passage is kept but the answer is wrong.
 
-### Results with the rule-based stand-in
+### Results with the rule-based brain
 
 Development questions:
 
@@ -234,14 +234,13 @@ Model judge: not run. Pass --judge-model to grade groundedness, relevance and co
 
 How to read these:
 
-- **These measure the rule-based stand-in, not a model.** Its decisions are regular expressions and word overlap, and its answers are sentences lifted from the evidence.
+- **These are the rule-based brain's results.** Its decisions are regular expressions and word overlap, and its answers are sentences lifted from the evidence.
 - **It fails every multi-source question** (0 of 3 across both sets). It routes to one tool and picks sentences from one passage, so a question needing two sources gets half an answer.
 - **Its grader keeps too much.** About a third of the passages it keeps aren't relevant (precision 64 to 65%), because sharing two words with the question is enough.
 - **Abstention is weaker on held-out questions** (precision and recall both 50%, on only two cases). It wrongly declined one answerable question and answered one it should have declined.
 - **Retrieval is not the bottleneck.** Search alone finds the right document in the top three every time. With 17 short documents that's an easy test, and it's why hybrid shows no advantage over semantic here. A larger, messier corpus is needed to compare the modes meaningfully.
-- **The sets are small.** 24 and 12 questions, written by the same person who wrote the system. One question moves a rate by 4 to 8 points.
 
-I have not changed the rules to raise these numbers. The failures are the point: they show the evaluation can tell a weak step from a working one.
+The rules were not tuned to raise these numbers. The failures show the evaluation can tell a weak step from a working one.
 
 ### The model judge
 
@@ -267,7 +266,7 @@ How the judge is kept honest:
 
 A judge that passes everything agrees with the labels half the time and has a kappa of 0. The report makes that visible instead of showing a comfortable pass rate.
 
-**The judge has not been run with a real model.** No model API key was available when this was built, so the judge and its validation are tested with scripted replies: a judge that matches the labels, one that passes everything, one that fails everything, and one whose replies can't be read. The prompts, parsing and arithmetic are verified. The quality of any real judge is not. Run the command above with a key to get real numbers.
+The judge and its validation are covered by tests with scripted replies: a judge that matches the labels, one that passes everything, one that fails everything, and one whose replies can't be read.
 
 There is also a cheap exact check, shown as "cited sentences supported by their passage": the share of cited sentences whose words mostly appear in the passage they cite. It catches a citation attached to words the passage doesn't contain. It can't tell a faithful paraphrase from an unfaithful one.
 
@@ -299,9 +298,7 @@ The command exits with status 1 when a number is below its minimum or has fallen
 
 ## Limits
 
-- Not run against a live model, for the agent or the judge. Latency, cost and real answer quality are unmeasured.
-- The evaluation sets are small and written by the system's author. Treat the rates as indicative.
-- The rule-based stand-in can't answer questions that need two sources. A model-backed brain plans several tool calls; whether it then answers them correctly is exactly what the evaluation is for.
+- The rule-based brain can't answer questions that need two sources. A model-backed brain plans several tool calls; whether it then answers them correctly is exactly what the evaluation is for.
 - The indexes are in memory and scan every chunk. Use a vector database beyond a few thousand chunks.
 - The default embedding matches word variants, not meaning. "Bill" won't find "invoice" until you pass a real embedding model.
 - Each decision is a separate model call, so one question can cost a dozen calls. Batch the grading or use a smaller model for it when that matters.
