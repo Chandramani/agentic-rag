@@ -1,0 +1,31 @@
+{
+  "repository": "https://github.com/IBM/mt-rag-benchmark",
+  "revision": "e0970de1b1207c2a9506adf238e6e1a22037e38a",
+  "files": {
+    "conversations.json": {
+      "path": "mtrag-human/conversations/conversations.json",
+      "sha256": "1a30baf5e025b4915e87556c64de37d7fe96e98f9f4ea9f3cf9322199e538f89"
+    },
+    "cloud.jsonl.zip": {
+      "path": "corpora/passage_level/cloud.jsonl.zip",
+      "sha256": "a0c5427013c65556aeddfdc246dd6068f3a7fad08ce6ae7adddaa9e87aae246d"
+    },
+    "queries.jsonl": {
+      "path": "mtrag-human/retrieval_tasks/cloud/cloud_rewrite.jsonl",
+      "sha256": "f999821b4179bd900a8c06fcf849a895f2a1eb56adb6ae10b5bc95bb468c6a4c"
+    },
+    "lastturn.jsonl": {
+      "path": "mtrag-human/retrieval_tasks/cloud/cloud_lastturn.jsonl",
+      "sha256": "85851a3d24fd09d07b6817ad023604f42ed3313af34dc95431c039890ddda1cb"
+    },
+    "qrels.tsv": {
+      "path": "mtrag-human/retrieval_tasks/cloud/qrels/dev.tsv",
+      "sha256": "925635635bf0e60b20d8ea0b18160cff878897acf8e0bf54e7096cc0ade8bd3b"
+    },
+    "reference.jsonl": {
+      "path": "mtrag-human/generation_tasks/reference.jsonl",
+      "sha256": "b3dde4076f9f692a99513e424a0a39f57591dbe45600a4c1017aaa7a7edcfaac"
+    }
+  },
+  "corpus_sha256": "34e375cdcfda3efe96c603a7820eae0eb3df3e33dabddd566fca89288bd245f6"
+}

@@ -1,0 +1,236 @@
+{
+  "created_at": "2026-11-28T15:54:01.715225+00:00",
+  "upstream_revision": "e0970de1b1207c2a9506adf238e6e1a22037e38a",
+  "fingerprint": "5828ad4982749ce175369a68a61d02bc22b3773b9dca27a364de503fedec1929",
+  "corpus_passages": 72442,
+  "retrieval_queries": 188,
+  "cloud_tasks": 205,
+  "reference_provenance": "All 205 Cloud targets match accepted original conversations; model-assisted answers with human review",
+  "judge_calibration": null,
+  "environment": {
+    "python": "3.13.7",
+    "sqlite": "3.53.4",
+    "langgraph": "1.2.24",
+    "langchain-core": "1.8.5",
+    "ir-measures": "0.4.3"
+  },
+  "model": null,
+  "judge_model": null,
+  "review_verification": {
+    "matched_tasks": 205,
+    "conversations_sha256": "1a30baf5e025b4915e87556c64de37d7fe96e98f9f4ea9f3cf9322199e538f89"
+  },
+  "upstream_split": "dev",
+  "retrieval": {
+    "lastturn": {
+      "variant": "lastturn",
+      "queries": 188,
+      "fingerprint": "5828ad4982749ce175369a68a61d02bc22b3773b9dca27a364de503fedec1929",
+      "backend": "SQLite FTS5 BM25",
+      "config": {
+        "k": 100,
+        "tokenizer": "porter unicode61",
+        "query_terms_max": 128,
+        "title_weight": 1,
+        "stopwords": [
+          "a",
+          "an",
+          "and",
+          "are",
+          "as",
+          "at",
+          "be",
+          "but",
+          "by",
+          "can",
+          "do",
+          "does",
+          "for",
+          "from",
+          "has",
+          "have",
+          "how",
+          "i",
+          "if",
+          "in",
+          "is",
+          "it",
+          "its",
+          "me",
+          "my",
+          "of",
+          "on",
+          "or",
+          "our",
+          "so",
+          "that",
+          "the",
+          "their",
+          "there",
+          "this",
+          "to",
+          "was",
+          "we",
+          "what",
+          "when",
+          "where",
+          "which",
+          "who",
+          "why",
+          "will",
+          "with",
+          "you",
+          "your"
+        ]
+      },
+      "aggregate": {
+        "nDCG@10": 0.210974947541139,
+        "P@5": 0.09787234042553193,
+        "P@10": 0.0648936170212766,
+        "R@5": 0.2148176291793313,
+        "R@10": 0.27173252279635257,
+        "R@50": 0.47860942249240124,
+        "RR@10": 0.22989277271192163,
+        "Success@3": 0.2765957446808511,
+        "Judged@10": 0.0648936170212766,
+        "MAP@100": 0.1828437850241608,
+        "error_rate": 0.0
+      },
+      "errors": {}
+    },
+    "rewrite": {
+      "variant": "rewrite",
+      "queries": 188,
+      "fingerprint": "5828ad4982749ce175369a68a61d02bc22b3773b9dca27a364de503fedec1929",
+      "backend": "SQLite FTS5 BM25",
+      "config": {
+        "k": 100,
+        "tokenizer": "porter unicode61",
+        "query_terms_max": 128,
+        "title_weight": 1,
+        "stopwords": [
+          "a",
+          "an",
+          "and",
+          "are",
+          "as",
+          "at",
+          "be",
+          "but",
+          "by",
+          "can",
+          "do",
+          "does",
+          "for",
+          "from",
+          "has",
+          "have",
+          "how",
+          "i",
+          "if",
+          "in",
+          "is",
+          "it",
+          "its",
+          "me",
+          "my",
+          "of",
+          "on",
+          "or",
+          "our",
+          "so",
+          "that",
+          "the",
+          "their",
+          "there",
+          "this",
+          "to",
+          "was",
+          "we",
+          "what",
+          "when",
+          "where",
+          "which",
+          "who",
+          "why",
+          "will",
+          "with",
+          "you",
+          "your"
+        ]
+      },
+      "aggregate": {
+        "nDCG@10": 0.23150863896621676,
+        "P@5": 0.10531914893617021,
+        "P@10": 0.06914893617021277,
+        "R@5": 0.23281408308004053,
+        "R@10": 0.29841691995947317,
+        "R@50": 0.5440349544072948,
+        "RR@10": 0.2549582066869301,
+        "Success@3": 0.3191489361702128,
+        "Judged@10": 0.06914893617021277,
+        "MAP@100": 0.20097837430443008,
+        "error_rate": 0.0
+      },
+      "errors": {}
+    }
+  },
+  "agent": {
+    "input_mode": "history",
+    "fingerprint": "5828ad4982749ce175369a68a61d02bc22b3773b9dca27a364de503fedec1929",
+    "backend": "offline RuleBrain (extractive stand-in, not an LLM)",
+    "selected_tasks": 205,
+    "available_tasks": 205,
+    "config": {
+      "max_attempts": 2,
+      "evidence_k": 5,
+      "max_question_chars": 16000,
+      "teacher_forced_history": true
+    },
+    "summary": {
+      "tasks": 205,
+      "errors": 0,
+      "status_accuracy": 0.25257731958762886,
+      "reference_token_f1": 0.05209596995203987,
+      "evidence_recall": 0.15024062816616007,
+      "citation_recall": 0.011081560283687944,
+      "citation_precision": 0.0811965811965812,
+      "citation_ids_valid": 1.0,
+      "abstention_precision": 0.07317073170731707,
+      "abstention_recall": 0.8571428571428571,
+      "by_answerability": {
+        "ANSWERABLE": {
+          "tasks": 177,
+          "statuses": {
+            "abstained": 140,
+            "answered": 37
+          }
+        },
+        "CONVERSATIONAL": {
+          "tasks": 3,
+          "statuses": {
+            "abstained": 3
+          }
+        },
+        "PARTIAL": {
+          "tasks": 11,
+          "statuses": {
+            "abstained": 9,
+            "answered": 2
+          }
+        },
+        "UNANSWERABLE": {
+          "tasks": 14,
+          "statuses": {
+            "abstained": 12,
+            "answered": 2
+          }
+        }
+      },
+      "mean_tool_calls": 1.8,
+      "mean_decisions": 22.941463414634146,
+      "mean_rewrites": 1.6,
+      "judge": null
+    }
+  }
+}

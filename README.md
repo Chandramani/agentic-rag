@@ -388,3 +388,22 @@ The command exits with status 1 when a number is below its minimum or has fallen
 ```
 python -m unittest discover -s tests
 ```
+
+## Public-data benchmark: MTRAG Cloud
+
+The fictional-product cases above remain the fast regression suite. A separate
+[Cloud benchmark](benchmarks/cloud/README.md) evaluates the existing agent graph
+against public IBM MTRAG data: 72,442 indexed passages, 188 judged retrieval queries
+and 205 conversation tasks, including unanswerable and partial questions.
+
+```sh
+pip install -r requirements-benchmark.txt
+python -m benchmarks.cloud --prepare
+```
+
+This runs full-corpus BM25 retrieval and the offline rule-based agent, producing
+JSON metrics and an HTML report. Model-backed generation and independently judged
+answer evaluation are available through explicit `--model` and `--judge-model`
+options. The report distinguishes offline rules from LLM runs; token overlap is
+not presented as answer correctness. See the benchmark guide for exact data
+alignment, reference provenance, results and limitations.
