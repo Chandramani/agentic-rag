@@ -21,6 +21,10 @@ Each node does one thing and returns only the state it changed:
 
 Two guards run in code, not in the model: citations must point at evidence that
 was actually kept, and an answer with no citations is never accepted.
+
+Guardrails (guardrails.py) sit at the three boundaries: the question is screened
+before planning, retrieved passages before grading, and the answer before it is
+returned. They add a trace row only when one fires.
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ from langgraph.graph import END, START, StateGraph
 
 from .brain import Brain, terms
 from .corpus import Evidence
+from .guardrails import BLOCK, BLOCKED_INPUT, BLOCKED_OUTPUT, Guardrails
 from .tools import Tool
 
 
@@ -46,7 +51,8 @@ class RAGState(TypedDict, total=False):
     citations: list[str]       # ids of the evidence the answer cites
     feedback: str              # why the last attempt fell short
     exhausted: bool            # the last plan held no search that hadn't been run already
-    status: str                # "answered", "abstained" or "direct"
+    status: str                # "answered", "abstained", "direct" or "blocked"
+    guardrail_events: list[dict]   # every guardrail that fired: stage, rule, action, detail
     trace: list[dict]
 
 
@@ -60,13 +66,46 @@ def _rank(question: str, items: list[Evidence]) -> list[Evidence]:
     return sorted(items, key=lambda item: (-coverage(item), item.id))
 
 
-def build_graph(brain: Brain, tools: list[Tool], max_attempts: int = 2, max_context: int = 6):
-    """Compile the loop. `max_attempts` is how many times the query may be rewritten."""
+def build_graph(brain: Brain, tools: list[Tool], max_attempts: int = 2, max_context: int = 6,
+                guardrails: Guardrails | None | bool = True):
+    """Compile the loop. `max_attempts` is how many times the query may be rewritten.
+
+    Guardrails are on by default. Pass your own `Guardrails(...)` to change the policy, or
+    `guardrails=False` to run without them.
+    """
     by_name = {tool.name: tool for tool in tools}
+    guard = Guardrails() if guardrails is True else (guardrails or None)
 
     def step(state: RAGState, name: str, detail: str, **data) -> list[dict]:
         """One trace row. `data` carries the facts an evaluation needs, such as which tools were chosen."""
         return state.get("trace", []) + [{"step": name, "attempt": state.get("attempt", 0), "detail": detail, **data}]
+
+    def fired(state: RAGState, name: str, events: list[dict]) -> dict:
+        """State changes for guardrail events: logged in full, and summarised on the trace."""
+        if not events:
+            return {}
+        summary = ", ".join(f"{e['rule']} ({e['action']})" for e in events)
+        return {"guardrail_events": state.get("guardrail_events", []) + events,
+                "trace": step(state, name, summary)}
+
+    def screen_input(state: RAGState) -> dict:
+        if not guard:
+            return {}
+        decision = guard.check_input(state["question"])
+        update = fired(state, "guard_in", decision.events)
+        if decision.action == BLOCK:
+            return {**update, "answer": BLOCKED_INPUT, "citations": [], "status": "blocked"}
+        # From here on the agent only ever sees the redacted question.
+        return {**update, "question": decision.text}
+
+    def screen_output(state: RAGState) -> dict:
+        if not guard:
+            return {}
+        decision = guard.check_output(state.get("answer", ""), state.get("evidence", []), state["question"])
+        update = fired(state, "guard_out", decision.events)
+        if decision.action == BLOCK:
+            return {**update, "answer": BLOCKED_OUTPUT, "citations": [], "status": "blocked"}
+        return {**update, "answer": decision.text}
 
     def plan(state: RAGState) -> dict:
         query = state.get("query") or state["question"]
@@ -84,19 +123,33 @@ def build_graph(brain: Brain, tools: list[Tool], max_attempts: int = 2, max_cont
         pooled = {item.id: item for item in state.get("evidence", [])}
         searched = list(state.get("searched", []))
         found = new_calls = 0
+        events: list[dict] = []
         for call in state["plan"]:
             label = f"{call['tool']}: {call['query']}"
             if label in searched:
                 continue  # never repeat an identical call
+            if guard and len(searched) >= guard.max_tool_calls:
+                events.append({"stage": "tools", "rule": "tool_budget", "action": BLOCK, "detail": label})
+                continue
             searched.append(label)
             new_calls += 1
-            for item in by_name[call["tool"]].run(call["query"]):
+            results = by_name[call["tool"]].run(call["query"])
+            if guard:
+                # Retrieved text is untrusted. Passages that read like instructions never reach the model.
+                results, screened = guard.screen_evidence(results)
+                events += screened
+            for item in results:
                 found += 1
                 pooled.setdefault(item.id, item)
         detail = (f"{found} results, {len(pooled)} distinct in the pool" if new_calls
                   else "nothing new to search")
-        return {"candidates": list(pooled.values()), "searched": searched, "exhausted": not new_calls,
-                "trace": step(state, "retrieve", detail)}
+        update = {"candidates": list(pooled.values()), "searched": searched, "exhausted": not new_calls,
+                  "trace": step(state, "retrieve", detail)}
+        if events:
+            summary = ", ".join(f"{e['rule']} ({e['action']}: {e['detail']})" for e in events)
+            update["guardrail_events"] = state.get("guardrail_events", []) + events
+            update["trace"] = update["trace"] + [{"step": "guard_ev", "attempt": state.get("attempt", 0), "detail": summary}]
+        return update
 
     def grade(state: RAGState) -> dict:
         kept = [item for item in state["candidates"] if brain.grade(state["question"], item)]
@@ -149,11 +202,14 @@ def build_graph(brain: Brain, tools: list[Tool], max_attempts: int = 2, max_cont
         return "rewrite"
 
     graph = StateGraph(RAGState)
-    for name, node in [("plan", plan), ("answer_directly", answer_directly), ("retrieve", retrieve),
+    for name, node in [("screen_input", screen_input), ("screen_output", screen_output),
+                       ("plan", plan), ("answer_directly", answer_directly), ("retrieve", retrieve),
                        ("grade", grade), ("generate", generate), ("check", check),
                        ("rewrite", rewrite), ("abstain", abstain)]:
         graph.add_node(name, node)
-    graph.add_edge(START, "plan")
+    graph.add_edge(START, "screen_input")
+    graph.add_conditional_edges("screen_input", lambda s: "blocked" if s.get("status") == "blocked" else "plan",
+                                {"blocked": END, "plan": "plan"})
     graph.add_conditional_edges("plan", lambda s: "retrieve" if s["plan"] else "answer_directly",
                                 {"retrieve": "retrieve", "answer_directly": "answer_directly"})
     graph.add_edge("retrieve", "grade")
@@ -161,9 +217,10 @@ def build_graph(brain: Brain, tools: list[Tool], max_attempts: int = 2, max_cont
                                 {"generate": "generate", "rewrite": "rewrite", "abstain": "abstain"})
     graph.add_edge("generate", "check")
     graph.add_conditional_edges("check", lambda s: "done" if s.get("status") == "answered" else retry_or_abstain(s),
-                                {"done": END, "rewrite": "rewrite", "abstain": "abstain"})
+                                {"done": "screen_output", "rewrite": "rewrite", "abstain": "abstain"})
     graph.add_edge("rewrite", "plan")
-    graph.add_edge("answer_directly", END)
+    graph.add_edge("answer_directly", "screen_output")
+    graph.add_edge("screen_output", END)
     graph.add_edge("abstain", END)
     return graph.compile()
 
