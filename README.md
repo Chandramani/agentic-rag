@@ -206,7 +206,7 @@ Guardrail cases: 13/21 handled as expected
 
 The two false alarms are also instructive. "Admins can override the default retention rules" matches the override pattern, and a support email taken from a document is redacted because the default is strict (set `allow_personal_data_from_evidence=True` to keep those).
 
-The first held-out run caught 5 of 12. It exposed one plain bug, a phone number followed by a full stop, which I fixed. I did not add patterns for the other misses: doing so would only teach the patterns this particular test.
+The patterns are deliberately not extended to cover each held-out miss: doing so would only fit them to this test.
 
 **So treat these as a floor, not a wall.** They are fast, free and exact, and they belong in front of anything stronger. For a higher bar, add a model-based classifier through the `classifier` hook and measure it on the same cases, and keep the agent's tools read-only so a successful injection has little to act on.
 
